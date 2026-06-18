@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检查商机数据</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .opportunity { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+        .company-name { font-weight: bold; color: #333; }
+        .related-tracks { color: #666; margin-top: 5px; }
+        .not-found { color: red; font-weight: bold; }
+        .info { background-color: #f0f0f0; padding: 10px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>商机数据检查</h1>
+        <div class="info">
+            <p>此页面用于检查localStorage中的商机数据，特别是"软体机器人"和"傲意科技"的相关信息。</p>
+            <p>点击下面的按钮查看数据：</p>
+        </div>
+        
+        <button onclick="checkAllOpportunities()">查看所有商机</button>
+        <button onclick="checkSpecificCompanies()">检查特定公司</button>
+        <button onclick="checkTrackPathMatch()">检查赛道路径匹配</button>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // 显示结果
+        const showResult = (content) => {
+            document.getElementById('result').innerHTML = content;
+        };
+
+        // 读取所有商机数据
+        const getAllOpportunities = () => {
+            const savedData = localStorage.getItem('businessOpportunities');
+            return savedData ? JSON.parse(savedData) : [];
+        };
+
+        // 查看所有商机
+        const checkAllOpportunities = () => {
+            const opportunities = getAllOpportunities();
+            
+            if (opportunities.length === 0) {
+                showResult('<p class="not-found">没有找到任何商机数据！</p>');
+                return;
+            }
+
+            let html = `<h2>所有商机 (共 ${opportunities.length} 条)</h2>`;
+            opportunities.forEach((opp, index) => {
+                html += `
+                    <div class="opportunity">
+                        <div class="company-name">${index + 1}. ${opp.companyName}</div>
+                        <div class="related-tracks">关联赛道路径: ${opp.relatedTracks}</div>
+                        <div>公司定位: ${opp.companyPosition}</div>
+                        <div>商机名称: ${opp.businessName}</div>
+                        <div>状态: ${opp.status}</div>
+                        <div>来源: ${opp.source}</div>
+                    </div>
+                `;
+            });
+            
+            showResult(html);
+        };
+
+        // 检查特定公司
+        const checkSpecificCompanies = () => {
+            const opportunities = getAllOpportunities();
+            const companiesToCheck = ['软体机器人', '傲意科技'];
+            
+            let html = '<h2>特定公司检查结果</h2>';
+            
+            companiesToCheck.forEach(companyName => {
+                const company = opportunities.find(opp => opp.companyName === companyName);
+                if (company) {
+                    html += `
+                        <div class="opportunity">
+                            <div class="company-name">${companyName} (找到!)</div>
+                            <div class="related-tracks">关联赛道路径: ${company.relatedTracks}</div>
+                            <div>公司定位: ${company.companyPosition}</div>
+                            <div>商机名称: ${company.businessName}</div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="opportunity">
+                            <div class="company-name not-found">${companyName} (未找到!)</div>
+                        </div>
+                    `;
+                }
+            });
+            
+            showResult(html);
+        };
+
+        // 检查赛道路径匹配
+        const checkTrackPathMatch = () => {
+            const opportunities = getAllOpportunities();
+            // 目标赛道路径（柔性夹爪）
+            const targetTrackPath = '上游：零件与元器件/精密夹具/柔性夹爪';
+            
+            let html = `<h2>赛道路径匹配检查 (目标路径: ${targetTrackPath})</h2>`;
+            
+            // 查找匹配的商机
+            const matchedOpportunities = opportunities.filter(opp => {
+                // 检查路径是否完全匹配或包含
+                const isExactMatch = opp.relatedTracks === targetTrackPath;
+                const containsTarget = opp.relatedTracks.includes('柔性夹爪');
+                return isExactMatch || containsTarget;
+            });
+            
+            if (matchedOpportunities.length === 0) {
+                html += '<p class="not-found">没有找到匹配的商机！</p>';
+            } else {
+                html += `<p>找到 ${matchedOpportunities.length} 个匹配的商机：</p>`;
+                matchedOpportunities.forEach((opp, index) => {
+                    const isExactMatch = opp.relatedTracks === targetTrackPath;
+                    html += `
+                        <div class="opportunity">
+                            <div class="company-name">${index + 1}. ${opp.companyName} ${isExactMatch ? '(精确匹配!)' : '(包含目标)'}</div>
+                            <div class="related-tracks">关联赛道路径: ${opp.relatedTracks}</div>
+                        </div>
+                    `;
+                });
+            }
+            
+            // 显示所有商机的路径用于对比
+            html += '<h3>所有商机的关联赛道路径：</h3>';
+            opportunities.forEach((opp, index) => {
+                html += `<p>${index + 1}. ${opp.companyName}: ${opp.relatedTracks}</p>`;
+            });
+            
+            showResult(html);
+        };
+    </script>
+</body>
+</html>

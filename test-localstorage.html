@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test localStorage</title>
+</head>
+<body>
+    <h1>测试 localStorage 中的商机数据</h1>
+    <div id="output"></div>
+
+    <script>
+        // 测试数据：添加一个与柔性夹爪赛道相关的商机
+        const testOpportunities = [
+            {
+                key: '1',
+                companyName: '软体机器人',
+                companyPosition: '领先的软体机器人技术提供商',
+                businessName: '软体机器人研发与生产',
+                opportunitySource: '内部推荐',
+                companyNature: '民营企业',
+                currentStatus: '跟进中',
+                relatedTracks: '上游：零件与元器件/精密夹具/柔性夹爪',
+                comparableCompany: 'ABB',
+                hasBP: true,
+                bpFileName: '软体机器人BP.pdf',
+                bpFileId: 'file-123'
+            },
+            {
+                key: '2',
+                companyName: '智能夹具科技',
+                companyPosition: '专业的智能夹具解决方案提供商',
+                businessName: '智能夹具研发与生产',
+                opportunitySource: '展会',
+                companyNature: '合资企业',
+                currentStatus: '待评估',
+                relatedTracks: '上游：零件与元器件/精密夹具',
+                comparableCompany: 'KUKA',
+                hasBP: false,
+                bpFileName: '',
+                bpFileId: ''
+            }
+        ];
+
+        // 保存测试数据到localStorage
+        localStorage.setItem('businessOpportunities', JSON.stringify(testOpportunities));
+        
+        // 读取localStorage中的数据
+        const savedData = localStorage.getItem('businessOpportunities');
+        const opportunities = savedData ? JSON.parse(savedData) : [];
+        
+        // 显示数据
+        const output = document.getElementById('output');
+        if (output) {
+            output.innerHTML = `
+                <h2>localStorage 中的商机数据:</h2>
+                <pre>${JSON.stringify(opportunities, null, 2)}</pre>
+                <h2>赛道路径匹配测试:</h2>
+                <p>测试赛道路径: <strong>上游：零件与元器件/精密夹具/柔性夹爪</strong></p>
+                <h3>匹配的商机:</h3>
+                <ul>
+                    ${opportunities.filter(opp => opp.relatedTracks === '上游：零件与元器件/精密夹具/柔性夹爪')
+                        .map(opp => `<li>${opp.companyName} - ${opp.businessName}</li>`)
+                        .join('') || '<li>无匹配商机</li>'}
+                </ul>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试商机数据</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        button { padding: 10px 20px; margin: 10px 5px; cursor: pointer; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>测试商机数据</h1>
+        <p>此页面用于向localStorage添加测试商机数据，以验证关联商机筛选功能。</p>
+        
+        <button onclick="addTestOpportunities()">添加测试数据</button>
+        <button onclick="clearOpportunities()">清空所有商机</button>
+        <button onclick="showCurrentData()">查看当前数据</button>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // 显示结果
+        const showResult = (content, isSuccess = true) => {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<p class="${isSuccess ? 'success' : 'error'}">${content}</p>`;
+        };
+
+        // 添加测试商机数据
+        const addTestOpportunities = () => {
+            // 测试商机数据
+            const testOpportunities = [
+                {
+                    key: '1',
+                    companyName: '软体机器人',
+                    companyPosition: '领先企业',
+                    businessName: '软体机器人开发',
+                    status: '进行中',
+                    source: '内部推荐',
+                    companyType: '科技型企业',
+                    relatedTracks: '上游：零件与元器件/精密夹具/柔性夹爪',
+                    createDate: '2024-01-01',
+                    progress: '50%',
+                    estimatedValue: '1000万',
+                    responsiblePerson: '张三',
+                    remarks: '重点关注'
+                },
+                {
+                    key: '2',
+                    companyName: '傲意科技',
+                    companyPosition: '成长型企业',
+                    businessName: '智能机器人系统',
+                    status: '评估中',
+                    source: '展会',
+                    companyType: '科技型企业',
+                    relatedTracks: '上游：零件与元器件/精密夹具/柔性夹爪',
+                    createDate: '2024-01-02',
+                    progress: '30%',
+                    estimatedValue: '500万',
+                    responsiblePerson: '李四',
+                    remarks: '潜力较大'
+                },
+                {
+                    key: '3',
+                    companyName: '其他公司',
+                    companyPosition: '初创企业',
+                    businessName: '其他业务',
+                    status: '已完成',
+                    source: '网络',
+                    companyType: '传统企业',
+                    relatedTracks: '下游：系统集成/工业自动化',
+                    createDate: '2024-01-03',
+                    progress: '100%',
+                    estimatedValue: '200万',
+                    responsiblePerson: '王五',
+                    remarks: '已结案'
+                }
+            ];
+
+            try {
+                localStorage.setItem('businessOpportunities', JSON.stringify(testOpportunities));
+                showResult('测试商机数据已成功添加到localStorage！');
+            } catch (error) {
+                showResult('添加数据失败：' + error.message, false);
+            }
+        };
+
+        // 清空所有商机数据
+        const clearOpportunities = () => {
+            try {
+                localStorage.removeItem('businessOpportunities');
+                showResult('所有商机数据已清空！');
+            } catch (error) {
+                showResult('清空数据失败：' + error.message, false);
+            }
+        };
+
+        // 查看当前数据
+        const showCurrentData = () => {
+            try {
+                const savedData = localStorage.getItem('businessOpportunities');
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    showResult(`当前共有 ${data.length} 条商机数据。\n\n数据详情：\n${JSON.stringify(data, null, 2)}`);
+                } else {
+                    showResult('localStorage中没有商机数据！', false);
+                }
+            } catch (error) {
+                showResult('查看数据失败：' + error.message, false);
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关联商机筛选测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #008B9C;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #555;
+            margin-top: 30px;
+        }
+        .test-section {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .result {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .success {
+            color: #28a745;
+        }
+        .error {
+            color: #dc3545;
+        }
+        .info {
+            color: #17a2b8;
+        }
+        .track-path {
+            font-weight: bold;
+            background-color: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #008B9C;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #006d7a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <h1>关联商机筛选测试</h1>
+    
+    <div class="test-section">
+        <h2>1. 检查localStorage中的商机数据</h2>
+        <button onclick="checkLocalStorageData()">检查localStorage</button>
+        <div id="localStorageResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 模拟赛道路径转换</h2>
+        <p>输入赛道路径：<input type="text" id="testTrackPath" value="上游：零件与元器件/精密夹具/柔性夹爪" style="width: 500px;"></p>
+        <button onclick="testPathConversion()">转换为value格式</button>
+        <div id="pathConversionResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. 商机筛选测试</h2>
+        <p>测试赛道路径：<span class="track-path">上游：零件与元器件/精密夹具/柔性夹爪</span></p>
+        <button onclick="simulateOpportunityFilter()">运行筛选测试</button>
+        <div id="filterTestResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. 添加测试数据</h2>
+        <p>添加包含"软体机器人"和"傲意科技"的测试商机到localStorage</p>
+        <button onclick="addTestData()">添加测试数据</button>
+        <div id="testDataResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. 验证赛道路径生成</h2>
+        <button onclick="generateSampleTrackPaths()">生成赛道路径样本</button>
+        <div id="trackPathsResult" class="result"></div>
+    </div>
+
+    <script>
+        // 转换函数 - 与项目中使用的转换逻辑完全一致
+        function convertPathToValue(trackPath) {
+            return trackPath.toLowerCase().replace(/[\s:：]/g, '-').replace(/\//g, ':');
+        }
+        
+        // 检查localStorage中的商机数据
+        function checkLocalStorageData() {
+            const resultDiv = document.getElementById('localStorageResult');
+            try {
+                const businessOpportunities = localStorage.getItem('businessOpportunities');
+                if (!businessOpportunities) {
+                    resultDiv.innerHTML = '<div class="error">❌ localStorage中没有商机数据</div>';
+                    return;
+                }
+                
+                const opportunities = JSON.parse(businessOpportunities);
+                resultDiv.innerHTML = `
+                    <div class="success">✅ 成功获取localStorage中的商机数据</div>
+                    <div class="info">📊 总商机数量: ${opportunities.length}</div>
+                    <div class="info">详细商机信息:</div>
+                `;
+                
+                // 创建表格显示商机信息
+                const table = document.createElement('table');
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>企业名称</th>
+                            <th>关联赛道(value)</th>
+                            <th>当前状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${opportunities.map((opp, index) => `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${opp.companyName || '无'}</td>
+                                <td>${opp.relatedTracks || '无'}</td>
+                                <td>${opp.currentStatus || '无'}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                `;
+                resultDiv.appendChild(table);
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ 解析localStorage数据失败: ${error.message}</div>`;
+            }
+        }
+        
+        // 测试路径转换
+        function testPathConversion() {
+            const input = document.getElementById('testTrackPath');
+            const trackPath = input.value;
+            const resultDiv = document.getElementById('pathConversionResult');
+            
+            if (!trackPath) {
+                resultDiv.innerHTML = '<div class="error">❌ 请输入赛道路径</div>';
+                return;
+            }
+            
+            const value = convertPathToValue(trackPath);
+            resultDiv.innerHTML = `
+                <div class="info">🎯 输入路径: ${trackPath}</div>
+                <div class="info">🔄 转换后(value格式): <span class="track-path">${value}</span></div>
+            `;
+        }
+        
+        // 模拟商机筛选过程
+        function simulateOpportunityFilter() {
+            const resultDiv = document.getElementById('filterTestResult');
+            try {
+                const businessOpportunities = localStorage.getItem('businessOpportunities');
+                if (!businessOpportunities) {
+                    resultDiv.innerHTML = '<div class="error">❌ localStorage中没有商机数据，无法进行筛选测试</div>';
+                    return;
+                }
+                
+                const opportunities = JSON.parse(businessOpportunities);
+                const testTrackPath = '上游：零件与元器件/精密夹具/柔性夹爪';
+                const trackPathValue = convertPathToValue(testTrackPath);
+                
+                resultDiv.innerHTML = `
+                    <div class="info">🎯 测试赛道: ${testTrackPath}</div>
+                    <div class="info">转换后路径: <span class="track-path">${trackPathValue}</span></div>
+                    <div class="info">📊 总商机数: ${opportunities.length}</div>
+                    <div class="info">🔍 筛选过程:</div>
+                `;
+                
+                // 执行筛选
+                const filtered = opportunities.filter(opp => {
+                    const match = opp.relatedTracks === trackPathValue;
+                    return match;
+                });
+                
+                // 显示详细比对信息
+                const comparisonDiv = document.createElement('div');
+                comparisonDiv.style.marginTop = '10px';
+                comparisonDiv.style.fontFamily = 'monospace';
+                
+                opportunities.forEach((opp, index) => {
+                    const match = opp.relatedTracks === trackPathValue;
+                    comparisonDiv.innerHTML += `${match ? '✅' : '❌'} | 商机${index + 1}: ${opp.companyName || '无'} | 关联赛道: ${opp.relatedTracks || '无'}<br>`;
+                });
+                
+                resultDiv.appendChild(comparisonDiv);
+                
+                // 显示筛选结果
+                const resultTable = document.createElement('table');
+                resultTable.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>企业名称</th>
+                            <th>企业定位</th>
+                            <th>当前状态</th>
+                            <th>商机来源</th>
+                            <th>公司性质</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filtered.map(opp => `
+                            <tr>
+                                <td>${opp.companyName || ''}</td>
+                                <td>${opp.companyPosition || ''}</td>
+                                <td>${opp.currentStatus || ''}</td>
+                                <td>${opp.opportunitySource || ''}</td>
+                                <td>${opp.companyNature || ''}</td>
+                            </tr>
+                        `).join('')}
+                        ${filtered.length === 0 ? `<tr><td colspan="5" style="text-align:center;">暂无匹配商机</td></tr>` : ''}
+                    </tbody>
+                `;
+                
+                resultDiv.innerHTML += `<div class="success">✅ 匹配到商机数: ${filtered.length}</div>`;
+                resultDiv.appendChild(resultTable);
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ 测试失败: ${error.message}</div>`;
+            }
+        }
+        
+        // 添加测试数据到localStorage
+        function addTestData() {
+            const resultDiv = document.getElementById('testDataResult');
+            try {
+                // 创建测试商机数据
+                const testOpportunities = [
+                    {
+                        key: '1',
+                        companyName: '软体机器人',
+                        companyPosition: '专注于软体机器人研发',
+                        businessName: '软体机器人项目',
+                        companyWebsite: 'www.example.com',
+                        registrationArea: '上海',
+                        establishmentDate: '2020-01-01',
+                        opportunitySource: '行业展会',
+                        companyNature: '民营企业',
+                        currentStatus: '已联系',
+                        relatedTracks: 'shang-you-ling-jian-yu-yuan-qi-jian:jing-mi-jia-ju:rou-xing-jia-zhua',
+                        comparableCompany: 'ABB',
+                        hasBP: false,
+                        bpFileName: '',
+                        bpFileId: '',
+                        selectAll: false,
+                        ipoPreparing: false,
+                        ipoReviewing: false,
+                        ipoPausing: false,
+                        ipoStopping: false
+                    },
+                    {
+                        key: '2',
+                        companyName: '傲意科技',
+                        companyPosition: '康复机器人领域领导者',
+                        businessName: '康复机器人项目',
+                        companyWebsite: 'www.example.com',
+                        registrationArea: '深圳',
+                        establishmentDate: '2018-05-01',
+                        opportunitySource: '投资机构推荐',
+                        companyNature: '高新技术企业',
+                        currentStatus: '尽调中',
+                        relatedTracks: 'shang-you-ling-jian-yu-yuan-qi-jian:jing-mi-jia-ju:rou-xing-jia-zhua',
+                        comparableCompany: '傅利叶智能',
+                        hasBP: true,
+                        bpFileName: '傲意科技BP.pdf',
+                        bpFileId: '123456',
+                        selectAll: false,
+                        ipoPreparing: false,
+                        ipoReviewing: false,
+                        ipoPausing: false,
+                        ipoStopping: false
+                    },
+                    {
+                        key: '3',
+                        companyName: '其他企业',
+                        companyPosition: '其他赛道企业',
+                        businessName: '其他项目',
+                        companyWebsite: 'www.example.com',
+                        registrationArea: '北京',
+                        establishmentDate: '2019-03-01',
+                        opportunitySource: '网络搜索',
+                        companyNature: '外资企业',
+                        currentStatus: '未联系',
+                        relatedTracks: 'zhong-you-zhi-neng-zhuang-bei-zhi-zao:gong-ye-ji-qi-ren:duo-jie-dian-ji-qi-ren',
+                        comparableCompany: 'KUKA',
+                        hasBP: false,
+                        bpFileName: '',
+                        bpFileId: '',
+                        selectAll: false,
+                        ipoPreparing: false,
+                        ipoReviewing: false,
+                        ipoPausing: false,
+                        ipoStopping: false
+                    }
+                ];
+                
+                // 保存到localStorage
+                localStorage.setItem('businessOpportunities', JSON.stringify(testOpportunities));
+                
+                resultDiv.innerHTML = `
+                    <div class="success">✅ 测试数据添加成功</div>
+                    <div class="info">添加了${testOpportunities.length}条测试商机:</div>
+                    <ul>
+                        ${testOpportunities.map(opp => `<li>${opp.companyName} (关联赛道: ${opp.relatedTracks})</li>`).join('')}
+                    </ul>
+                `;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ 添加测试数据失败: ${error.message}</div>`;
+            }
+        }
+        
+        // 生成赛道路径样本
+        function generateSampleTrackPaths() {
+            const resultDiv = document.getElementById('trackPathsResult');
+            
+            // 测试路径样本
+            const samplePaths = [
+                '上游：零件与元器件/精密夹具/柔性夹爪',
+                '上游：零件与元器件/电机/伺服电机',
+                '上游：零件与元器件/传感器',
+                '中游：智能装备制造/工业机器人/多关节机器人',
+                '下游：系统集成/汽车制造/焊接自动化'            ];
+            
+            resultDiv.innerHTML = '<div class="info">📋 赛道路径样本:</div>';
+            
+            const pathsTable = document.createElement('table');
+            pathsTable.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Label格式</th>
+                        <th>Value格式</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${samplePaths.map(path => `
+                        <tr>
+                            <td>${path}</td>
+                            <td>${convertPathToValue(path)}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            `;
+            
+            resultDiv.appendChild(pathsTable);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检查localStorage中的商机数据</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #008B9C;
+            padding-bottom: 10px;
+        }
+        .button {
+            background-color: #008B9C;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        .button:hover {
+            background-color: #006b7a;
+        }
+        .data-display {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .opportunity-item {
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+        }
+        .field {
+            margin: 5px 0;
+        }
+        .field-label {
+            font-weight: bold;
+            color: #555;
+            display: inline-block;
+            width: 150px;
+        }
+        .field-value {
+            color: #333;
+        }
+        .track-path-convert {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f4f8;
+            border-radius: 4px;
+        }
+        .input-field {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .conversion-result {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>检查localStorage中的商机数据</h1>
+        <button class="button" onclick="checkBusinessOpportunities()">查看商机数据</button>
+        <button class="button" onclick="clearBusinessOpportunities()">清空商机数据</button>
+        <button class="button" onclick="addTestOpportunity()">添加测试商机</button>
+        <div class="data-display" id="dataDisplay"></div>
+        
+        <div class="track-path-convert">
+            <h2>赛道路径转换测试</h2>
+            <input type="text" class="input-field" id="trackPathInput" placeholder="输入赛道路径，如：上游：零件与元器件/精密夹具/柔性夹爪" />
+            <button class="button" onclick="convertTrackPath()">转换为Value格式</button>
+            <div class="conversion-result" id="conversionResult"></div>
+        </div>
+    </div>
+
+    <script>
+        // 转换赛道路径为value格式的函数
+        function convertPathToValue(trackPath) {
+            return trackPath.toLowerCase().replace(/[\s:：]/g, '-').replace(/\//g, ':');
+        }
+
+        // 检查商机数据
+        function checkBusinessOpportunities() {
+            const displayDiv = document.getElementById('dataDisplay');
+            const businessOpportunities = localStorage.getItem('businessOpportunities');
+            
+            if (businessOpportunities) {
+                const parsedData = JSON.parse(businessOpportunities);
+                let html = `<h2>商机数据（共${parsedData.length}条）</h2>`;
+                
+                parsedData.forEach((opp, index) => {
+                    html += `
+                        <div class="opportunity-item">
+                            <div class="field"><span class="field-label">序号:</span><span class="field-value">${index + 1}</span></div>
+                            <div class="field"><span class="field-label">公司名称:</span><span class="field-value">${opp.companyName || '无'}</span></div>
+                            <div class="field"><span class="field-label">关联赛道:</span><span class="field-value">${opp.relatedTracks || '无'}</span></div>
+                            <div class="field"><span class="field-label">当前状态:</span><span class="field-value">${opp.currentStatus || '无'}</span></div>
+                            <div class="field"><span class="field-label">商机来源:</span><span class="field-value">${opp.opportunitySource || '无'}</span></div>
+                            <div class="field"><span class="field-label">公司性质:</span><span class="field-value">${opp.companyNature || '无'}</span></div>
+                            <div class="field"><span class="field-label">企业定位:</span><span class="field-value">${opp.companyPosition || '无'}</span></div>
+                        </div>
+                    `;
+                });
+                
+                displayDiv.innerHTML = html;
+            } else {
+                displayDiv.innerHTML = '<p>localStorage中没有商机数据</p>';
+            }
+        }
+
+        // 清空商机数据
+        function clearBusinessOpportunities() {
+            if (confirm('确定要清空所有商机数据吗？')) {
+                localStorage.removeItem('businessOpportunities');
+                alert('商机数据已清空');
+                checkBusinessOpportunities();
+            }
+        }
+
+        // 添加测试商机
+        function addTestOpportunity() {
+            let businessOpportunities = JSON.parse(localStorage.getItem('businessOpportunities') || '[]');
+            
+            // 创建测试商机
+            const testOpportunity = {
+                key: Date.now().toString(),
+                companyName: '软体机器人',
+                companyPosition: '研发、生产和销售软体机器人',
+                businessName: '软体机器人技术研发',
+                companyWebsite: 'www.robot.com',
+                registrationArea: '深圳',
+                establishmentDate: '2018-01-01',
+                opportunitySource: '自主发掘',
+                companyNature: '民营',
+                currentStatus: '跟进中',
+                relatedTracks: 'shang-you-ling-jian-yu-yuan-qi-jian:jing-mi-jia-ju:rou-xing-jia-zhua',
+                comparableCompany: 'ABB',
+                hasBP: false,
+                bpFileName: '',
+                bpFileId: '',
+                selectAll: false,
+                ipoPreparing: false,
+                ipoReviewing: false,
+                ipoPausing: false,
+                ipoStopping: false,
+                willingToBeAcquired: false,
+                shareholdersExit: false,
+                unableToOperate: false,
+                legalRepresentative: '张总',
+                unifiedSocialCreditCode: '91440300MA5EXAMPLE',
+                shareholderCount: '5',
+                registeredCapital: '1000万',
+                registeredCurrency: '人民币',
+                paidInCapital: '500万',
+                patents: '10',
+                copyrights: '5',
+                equityPledge: '无',
+                legalLawsuits: '无',
+                executedPerson: '无',
+                founders: ['张总', '李总'],
+                companyIntroduction: '专业从事软体机器人技术研发的高科技企业'
+            };
+            
+            businessOpportunities.push(testOpportunity);
+            localStorage.setItem('businessOpportunities', JSON.stringify(businessOpportunities));
+            alert('测试商机已添加');
+            checkBusinessOpportunities();
+        }
+
+        // 转换赛道路径
+        function convertTrackPath() {
+            const input = document.getElementById('trackPathInput').value;
+            const resultDiv = document.getElementById('conversionResult');
+            
+            if (!input) {
+                resultDiv.innerHTML = '<p>请输入赛道路径</p>';
+                return;
+            }
+            
+            const convertedValue = convertPathToValue(input);
+            resultDiv.innerHTML = `
+                <h3>转换结果</h3>
+                <div class="field"><span class="field-label">原始路径:</span><span class="field-value">${input}</span></div>
+                <div class="field"><span class="field-label">Value格式:</span><span class="field-value">${convertedValue}</span></div>
+            `;
+        }
+        
+        // 页面加载时自动显示数据
+        window.onload = checkBusinessOpportunities;
+    </script>
+</body>
+</html>

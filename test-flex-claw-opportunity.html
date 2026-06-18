@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>柔性夹爪赛道关联商机测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .result { margin: 10px 0; padding: 10px; background: #f5f5f5; border-radius: 5px; max-height: 400px; overflow-y: auto; }
+        .btn { padding: 8px 16px; margin: 5px; cursor: pointer; }
+        pre { white-space: pre-wrap; word-wrap: break-word; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/pinyin@4.0.0/lib/index.mjs" type="module"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>柔性夹爪赛道关联商机测试</h1>
+        <p>测试赛道编辑对话框中关联商机的显示逻辑</p>
+
+        <div class="section">
+            <h2>1. 测试数据初始化</h2>
+            <button class="btn" onclick="initTestData()">初始化测试数据</button>
+            <div class="result" id="initResult"></div>
+        </div>
+
+        <div class="section">
+            <h2>2. 模拟赛道编辑场景</h2>
+            <button class="btn" onclick="simulateEditFlexClawTrack()">模拟编辑"柔性夹爪"赛道</button>
+            <div class="result" id="simulateResult"></div>
+        </div>
+
+        <div class="section">
+            <h2>3. 验证关联商机显示</h2>
+            <button class="btn" onclick="verifyOpportunityDisplay()">验证"软体机器人"商机显示</button>
+            <div class="result" id="verifyResult"></div>
+        </div>
+
+        <div class="section">
+            <h2>4. 检查localStorage数据</h2>
+            <button class="btn" onclick="showLocalStorageData()">查看localStorage中的数据</button>
+            <div class="result" id="localStorageResult"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // 导入pinyin库
+        import pinyin from 'https://cdn.jsdelivr.net/npm/pinyin@4.0.0/lib/index.mjs';
+
+        // 初始化测试数据
+        function initTestData() {
+            const initResult = document.getElementById('initResult');
+            
+            try {
+                // 模拟柔性夹爪赛道数据
+                const trackData = [
+                    {
+                        id: 'track-1',
+                        name: '零件与元器件',
+                        level: '上游',
+                        marketSize: '500亿',
+                        companyCount: 120,
+                        children: [
+                            {
+                                id: 'track-1-1',
+                                name: '精密夹具',
+                                level: '上游',
+                                marketSize: '120亿',
+                                companyCount: 35,
+                                children: [
+                                    {
+                                        id: 'track-1-1-3',
+                                        name: '电驱动夹具',
+                                        level: '上游',
+                                        marketSize: '45亿',
+                                        companyCount: 13,
+                                        children: [
+                                            {
+                                                id: 'track-1-1-3-3',
+                                                name: '柔性夹爪',
+                                                level: '上游',
+                                                marketSize: '25亿',
+                                                companyCount: 8
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ];
+
+                // 模拟商机数据，包含软体机器人关联到柔性夹爪
+                const opportunityData = [
+                    {
+                        key: "1",
+                        companyName: "软体机器人",
+                        companyPosition: "专注于柔性机器人研发的科技企业",
+                        relatedTracks: "shangyou-lingjianyuyuanqijian:jingmijiaju:dianqudongjiaju:rouxingjiazhua",
+                        currentStatus: "已立项",
+                        opportunitySource: "自主挖掘",
+                        companyNature: "民营企业"
+                    },
+                    {
+                        key: "2",
+                        companyName: "傲意科技",
+                        companyPosition: "机器人解决方案提供商",
+                        relatedTracks: "shangyou-lingjianyuyuanqijian:jingmijiaju:dianqudongjiaju:rouxingjiazhua",
+                        currentStatus: "跟进中",
+                        opportunitySource: "合作推荐",
+                        companyNature: "民营企业"
+                    },
+                    {
+                        key: "3",
+                        companyName: "其他公司",
+                        companyPosition: "工业自动化设备制造商",
+                        relatedTracks: "zhongyou-zhinengzhuangbeizhizao",
+                        currentStatus: "已立项",
+                        opportunitySource: "自主挖掘",
+                        companyNature: "外资企业"
+                    }
+                ];
+
+                // 保存到localStorage
+                localStorage.setItem('track_graph_database', JSON.stringify(trackData));
+                localStorage.setItem('businessOpportunities', JSON.stringify(opportunityData));
+
+                initResult.innerHTML = `
+                    <div class="success">✅ 测试数据初始化成功！</div>
+                    <div><strong>赛道数据：</strong>已保存柔性夹爪赛道到localStorage</div>
+                    <div><strong>商机数据：</strong>已保存3个商机，其中2个关联到柔性夹爪赛道</div>
+                    <div><strong>软体机器人商机的关联赛道：</strong>shangyou-lingjianyuyuanqijian:jingmijiaju:dianqudongjiaju:rouxingjiazhua</div>
+                `;
+            } catch (error) {
+                initResult.innerHTML = `<div class="error">❌ 初始化失败：${error.message}</div>`;
+            }
+        }
+
+        // 模拟编辑柔性夹爪赛道场景
+        function simulateEditFlexClawTrack() {
+            const simulateResult = document.getElementById('simulateResult');
+            
+            try {
+                // 模拟当前编辑的赛道路径
+                const currentTrackPath = '上游：零件与元器件/精密夹具/电驱动夹具/柔性夹爪';
+                
+                // 获取localStorage中的商机数据
+                const savedOpportunities = localStorage.getItem('businessOpportunities');
+                if (!savedOpportunities) {
+                    simulateResult.innerHTML = `<div class="error">❌ 未找到商机数据，请先初始化测试数据！</div>`;
+                    return;
+                }
+                
+                const opportunities = JSON.parse(savedOpportunities);
+                
+                // 执行与TrackGraphPage相同的筛选逻辑
+                console.log('\n=== 【调试】关联商机筛选逻辑开始 ===');
+                console.log('当前时间:', new Date().toLocaleString());
+                
+                if (currentTrackPath && opportunities.length > 0) {
+                    console.log('\n📊 数据库（localStorage）中所有商机信息:');
+                    console.log('总商机数量:', opportunities.length);
+                    opportunities.forEach((opp, index) => {
+                        console.log(`商机 ${index + 1}: ${opp.companyName}`);
+                        console.log(`   关联赛道路径(value格式): ${opp.relatedTracks || '无'}`);
+                    });
+                    
+                    console.log('\n🎯 当前编辑赛道的赛道路径:');
+                    console.log(`   label格式: ${currentTrackPath}`);
+                    
+                    // 将trackPath转换为与商机relatedTracks相同的value格式（需要将中文转换为拼音）
+                    const pinyinPath = pinyin(currentTrackPath, {
+                      style: 'normal',
+                      heteronym: false
+                    }).map(segments => segments[0]).join('');
+                    const trackPathValue = pinyinPath.toLowerCase().replace(/[\s:：]/g, '-').replace(/\//g, ':');
+                    console.log(`   value格式: ${trackPathValue}`);
+                    
+                    console.log('\n🔍 精确比对过程（关联赛道value === 当前路径value）:');
+                    console.log('---------------------------------------');
+                    
+                    // 筛选与当前赛道路径相同的商机
+                    const filtered = opportunities.filter(opp => {
+                        const match = opp.relatedTracks === trackPathValue;
+                        const status = match ? '✅ 匹配' : '❌ 不匹配';
+                        console.log(`${status} | 商机: ${opp.companyName}`);
+                        console.log(`     商机value: ${opp.relatedTracks || '无'}`);
+                        console.log(`     路径value: ${trackPathValue}`);
+                        return match;
+                    });
+                    
+                    console.log('\n📋 比对结果:');
+                    console.log(`匹配到的商机数量: ${filtered.length} / ${opportunities.length}`);
+                    if (filtered.length > 0) {
+                        console.log('匹配的商机列表:');
+                        filtered.forEach(opp => {
+                            console.log(`   ✅ ${opp.companyName}`);
+                        });
+                    } else {
+                        console.log('   ❌ 没有匹配到任何商机');
+                    }
+                    
+                    console.log('\n=== 【调试】关联商机筛选逻辑结束 ===');
+                    
+                    // 显示结果
+                    let html = `<div class="info">📋 模拟编辑"柔性夹爪"赛道场景</div>`;
+                    html += `<div><strong>当前赛道路径：</strong>${currentTrackPath}</div>`;
+                    html += `<div><strong>转换后的value格式：</strong>${trackPathValue}</div>`;
+                    html += `<div><strong>总商机数量：</strong>${opportunities.length}</div>`;
+                    html += `<div><strong>匹配到的商机数量：</strong>${filtered.length}</div>`;
+                    
+                    if (filtered.length > 0) {
+                        html += `<div class="success">✅ 匹配到以下商机：</div>`;
+                        filtered.forEach((opp, index) => {
+                            html += `<div style="margin-left: 20px;">${index + 1}. ${opp.companyName} - ${opp.companyPosition}</div>`;
+                            html += `<div style="margin-left: 40px;">状态：${opp.currentStatus} | 来源：${opp.opportunitySource}</div>`;
+                            html += `<div style="margin-left: 40px;">关联赛道：${opp.relatedTracks}</div>`;
+                        });
+                    } else {
+                        html += `<div class="error">❌ 没有匹配到任何商机！</div>`;
+                    }
+                    
+                    simulateResult.innerHTML = html;
+                } else {
+                    simulateResult.innerHTML = `<div class="error">❌ 筛选条件不满足</div>`;
+                }
+            } catch (error) {
+                simulateResult.innerHTML = `<div class="error">❌ 模拟失败：${error.message}</div>`;
+            }
+        }
+
+        // 验证软体机器人商机是否能被正确显示
+        function verifyOpportunityDisplay() {
+            const verifyResult = document.getElementById('verifyResult');
+            
+            try {
+                // 直接检查筛选逻辑是否能找到软体机器人商机
+                const savedOpportunities = localStorage.getItem('businessOpportunities');
+                if (!savedOpportunities) {
+                    verifyResult.innerHTML = `<div class="error">❌ 未找到商机数据，请先初始化测试数据！</div>`;
+                    return;
+                }
+                
+                const opportunities = JSON.parse(savedOpportunities);
+                const targetOpportunity = opportunities.find(opp => opp.companyName === '软体机器人');
+                
+                if (!targetOpportunity) {
+                    verifyResult.innerHTML = `<div class="error">❌ 未找到"软体机器人"商机数据！</div>`;
+                    return;
+                }
+                
+                // 模拟柔性夹爪的赛道路径
+                const flexClawTrackPath = '上游：零件与元器件/精密夹具/电驱动夹具/柔性夹爪';
+                
+                // 执行相同的转换逻辑
+                const pinyinPath = pinyin(flexClawTrackPath, {
+                  style: 'normal',
+                  heteronym: false
+                }).map(segments => segments[0]).join('');
+                const trackPathValue = pinyinPath.toLowerCase().replace(/[\s:：]/g, '-').replace(/\//g, ':');
+                
+                // 检查是否匹配
+                const isMatch = targetOpportunity.relatedTracks === trackPathValue;
+                
+                let html = `<div class="info">🔍 验证软体机器人商机的匹配情况</div>`;
+                html += `<div><strong>柔性夹爪赛道路径：</strong>${flexClawTrackPath}</div>`;
+                html += `<div><strong>转换后的value：</strong>${trackPathValue}</div>`;
+                html += `<div><strong>软体机器人的关联赛道：</strong>${targetOpportunity.relatedTracks}</div>`;
+                
+                if (isMatch) {
+                    html += `<div class="success">✅ 匹配成功！软体机器人商机将在柔性夹爪赛道编辑对话框中显示</div>`;
+                    html += `<div>测试结果：符合预期，修复有效！</div>`;
+                } else {
+                    html += `<div class="error">❌ 匹配失败！软体机器人商机不会在柔性夹爪赛道编辑对话框中显示</div>`;
+                    html += `<div>测试结果：不符合预期，修复无效！</div>`;
+                }
+                
+                verifyResult.innerHTML = html;
+            } catch (error) {
+                verifyResult.innerHTML = `<div class="error">❌ 验证失败：${error.message}</div>`;
+            }
+        }
+
+        // 显示localStorage中的数据
+        function showLocalStorageData() {
+            const localStorageResult = document.getElementById('localStorageResult');
+            
+            try {
+                const trackData = localStorage.getItem('track_graph_database');
+                const opportunityData = localStorage.getItem('businessOpportunities');
+                
+                let html = `<div class="info">📦 localStorage中的数据</div>`;
+                
+                if (trackData) {
+                    const data = JSON.parse(trackData);
+                    html += `<div><strong>赛道数据：</strong></div>`;
+                    html += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    html += `<div><strong>赛道数据：</strong>未找到</div>`;
+                }
+                
+                if (opportunityData) {
+                    const data = JSON.parse(opportunityData);
+                    html += `<div><strong>商机数据：</strong></div>`;
+                    html += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    html += `<div><strong>商机数据：</strong>未找到</div>`;
+                }
+                
+                localStorageResult.innerHTML = html;
+            } catch (error) {
+                localStorageResult.innerHTML = `<div class="error">❌ 读取失败：${error.message}</div>`;
+            }
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('测试页面加载完成');
+        });
+    </script>
+</body>
+</html>

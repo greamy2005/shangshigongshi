@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调试商机筛选</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+        .container { max-width: 800px; margin: 0 auto; }
+        button { padding: 8px 16px; margin: 5px; cursor: pointer; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .warning { color: orange; font-weight: bold; }
+        .code { font-family: monospace; background: #f5f5f5; padding: 2px 5px; }
+        pre { background: #f5f5f5; padding: 10px; overflow-x: auto; }
+        table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>调试商机筛选功能</h1>
+        <p>此页面用于详细调试关联商机筛选功能，检查数据格式和筛选逻辑。</p>
+        
+        <div class="section">
+            <h2>1. 数据准备</h2>
+            <button onclick="initializeTestData()">初始化测试数据</button>
+            <button onclick="showRawData()">查看原始数据</button>
+        </div>
+
+        <div class="section">
+            <h2>2. 路径生成与匹配</h2>
+            <button onclick="testPathGeneration()">测试路径生成</button>
+            <button onclick="testFilterLogic()">测试筛选逻辑</button>
+        </div>
+
+        <div class="section">
+            <h2>3. 模拟编辑赛道场景</h2>
+            <button onclick="simulateEditTrack()">模拟编辑柔性夹爪赛道</button>
+        </div>
+
+        <div id="debug-output"></div>
+    </div>
+
+    <script>
+        // 模拟赛道树数据
+        const mockTrackTreeData = [
+            {
+                id: 'track-1',
+                name: '零件与元器件',
+                level: '上游',
+                children: [
+                    {
+                        id: 'track-2',
+                        name: '精密夹具',
+                        level: '上游',
+                        children: [
+                            {
+                                id: 'track-3',
+                                name: '柔性夹爪',
+                                level: '上游',
+                                children: []
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // 模拟商机数据
+        const mockOpportunities = [
+            {
+                key: '1',
+                companyName: '软体机器人',
+                companyPosition: '领先企业',
+                businessName: '软体机器人开发',
+                status: '进行中',
+                source: '内部推荐',
+                companyType: '科技型企业',
+                relatedTracks: '上游：零件与元器件/精密夹具/柔性夹爪'
+            },
+            {
+                key: '2',
+                companyName: '傲意科技',
+                companyPosition: '成长型企业',
+                businessName: '智能机器人系统',
+                status: '评估中',
+                source: '展会',
+                companyType: '科技型企业',
+                relatedTracks: '上游：零件与元器件/精密夹具/柔性夹爪'
+            },
+            {
+                key: '3',
+                companyName: '其他公司',
+                companyPosition: '初创企业',
+                businessName: '其他业务',
+                status: '已完成',
+                source: '网络',
+                companyType: '传统企业',
+                relatedTracks: '下游：系统集成/工业自动化'
+            }
+        ];
+
+        // 模拟findTrackPathById函数
+        const findTrackPathById = (nodes, nodeId, parentPath = '') => {
+            for (const node of nodes) {
+                const currentPath = parentPath ? `${parentPath}/${node.name}` : `${node.level}：${node.name}`;
+                
+                if (node.id === nodeId) {
+                    return currentPath;
+                }
+                
+                if (node.children && node.children.length > 0) {
+                    const foundPath = findTrackPathById(node.children, nodeId, currentPath);
+                    if (foundPath) {
+                        return foundPath;
+                    }
+                }
+            }
+            return null;
+        };
+
+        // 显示调试输出
+        const debug = (content, type = 'info') => {
+            const outputDiv = document.getElementById('debug-output');
+            const div = document.createElement('div');
+            div.className = type;
+            div.innerHTML = content;
+            outputDiv.appendChild(div);
+        };
+
+        // 清空调试输出
+        const clearDebug = () => {
+            document.getElementById('debug-output').innerHTML = '';
+        };
+
+        // 初始化测试数据
+        const initializeTestData = () => {
+            clearDebug();
+            localStorage.setItem('businessOpportunities', JSON.stringify(mockOpportunities));
+            debug('<h3>测试数据已初始化</h3>', 'success');
+            debug('<p>已向localStorage添加了3条测试商机数据。</p>');
+        };
+
+        // 查看原始数据
+        const showRawData = () => {
+            clearDebug();
+            const savedData = localStorage.getItem('businessOpportunities');
+            const opportunities = savedData ? JSON.parse(savedData) : [];
+            
+            if (opportunities.length === 0) {
+                debug('<h3>没有找到任何商机数据</h3>', 'error');
+                return;
+            }
+
+            debug('<h3>原始商机数据</h3>');
+            debug('<pre>' + JSON.stringify(opportunities, null, 2) + '</pre>');
+        };
+
+        // 测试路径生成
+        const testPathGeneration = () => {
+            clearDebug();
+            
+            debug('<h3>测试路径生成功能</h3>');
+            
+            // 测试findTrackPathById函数
+            const flexClawPath = findTrackPathById(mockTrackTreeData, 'track-3');
+            debug('<p>柔性夹爪赛道的完整路径：<span class="code">' + flexClawPath + '</span></p>');
+            
+            // 检查路径格式
+            debug('<p>路径是否包含中文冒号：' + (flexClawPath && flexClawPath.includes('：') ? '是' : '否') + '</p>');
+            debug('<p>路径是否以"上游："开头：' + (flexClawPath && flexClawPath.startsWith('上游：') ? '是' : '否') + '</p>');
+        };
+
+        // 测试筛选逻辑
+        const testFilterLogic = () => {
+            clearDebug();
+            
+            debug('<h3>测试筛选逻辑</h3>');
+            
+            // 获取商机数据
+            const savedData = localStorage.getItem('businessOpportunities');
+            const opportunities = savedData ? JSON.parse(savedData) : [];
+            
+            // 模拟当前赛道路径（柔性夹爪）
+            const currentTrackPath = '上游：零件与元器件/精密夹具/柔性夹爪';
+            
+            debug('<p>当前赛道路径：<span class="code">' + currentTrackPath + '</span></p>');
+            debug('<p>共有商机：' + opportunities.length + ' 条</p>');
+            
+            // 执行筛选
+            const filtered = opportunities.filter(opp => opp.relatedTracks === currentTrackPath);
+            
+            debug('<p>匹配到的商机：' + filtered.length + ' 条</p>');
+            
+            if (filtered.length > 0) {
+                debug('<h4>匹配的商机列表：</h4>');
+                filtered.forEach((opp, index) => {
+                    debug(`<p>${index + 1}. ${opp.companyName} - ${opp.relatedTracks}</p>`);
+                });
+            } else {
+                debug('<p class="error">没有匹配到任何商机！</p>');
+                debug('<h4>所有商机的关联赛道路径：</h4>');
+                opportunities.forEach((opp, index) => {
+                    debug(`<p>${index + 1}. ${opp.companyName} - <span class="code">${opp.relatedTracks}</span></p>`);
+                    debug(`<p>  是否匹配：${opp.relatedTracks === currentTrackPath ? '是' : '否'}</p>`);
+                });
+            }
+        };
+
+        // 模拟编辑赛道场景
+        const simulateEditTrack = () => {
+            clearDebug();
+            
+            debug('<h3>模拟编辑柔性夹爪赛道场景</h3>');
+            
+            // 模拟点击柔性夹爪节点
+            const flexClawNode = {
+                id: 'track-3',
+                name: '柔性夹爪',
+                level: '上游'
+            };
+            
+            debug('<p>1. 点击编辑柔性夹爪赛道节点</p>');
+            
+            // 查找完整路径
+            const fullPath = findTrackPathById(mockTrackTreeData, flexClawNode.id);
+            debug('<p>2. 生成完整路径：<span class="code">' + fullPath + '</span></p>');
+            
+            // 获取商机数据
+            const savedData = localStorage.getItem('businessOpportunities');
+            const opportunities = savedData ? JSON.parse(savedData) : [];
+            
+            debug('<p>3. 加载商机数据：共 ' + opportunities.length + ' 条</p>');
+            
+            // 筛选商机
+            const filtered = opportunities.filter(opp => opp.relatedTracks === fullPath);
+            
+            debug('<p>4. 根据路径筛选商机：匹配到 ' + filtered.length + ' 条</p>');
+            
+            if (filtered.length > 0) {
+                debug('<h4>关联商机列表：</h4>', 'success');
+                filtered.forEach((opp, index) => {
+                    debug(`<p>${index + 1}. ${opp.companyName} - ${opp.businessName}</p>`);
+                });
+            } else {
+                debug('<p class="error">关联商机列表为空！</p>');
+                debug('<h4>排查原因：</h4>');
+                debug('<p>1. 检查localStorage中是否有商机数据</p>');
+                debug('<p>2. 检查商机的relatedTracks字段是否与赛道路径完全匹配</p>');
+                debug('<p>3. 检查路径格式（中文冒号、斜杠等）是否一致</p>');
+            }
+        };
+    </script>
+</body>
+</html>
