@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检查特定商机数据</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { color: green; background-color: #d4edda; border-color: #c3e6cb; }
+        .error { color: red; background-color: #f8d7da; border-color: #f5c6cb; }
+        .data-display { white-space: pre-wrap; background: #f8f9fa; padding: 10px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>检查localStorage中的特定商机数据</h1>
+        
+        <div class="section">
+            <h2>1. localStorage数据检查</h2>
+            <div id="localStorageCheck"></div>
+        </div>
+        
+        <div class="section">
+            <h2>2. 特定企业数据验证</h2>
+            <div id="specificCompaniesCheck"></div>
+        </div>
+        
+        <div class="section">
+            <h2>3. 所有商机数据</h2>
+            <div id="allOpportunities"></div>
+        </div>
+    </div>
+
+    <script>
+        // 要检查的特定企业名称
+        const specificCompanies = ['测试1', '软体机器人', '傲意科技', '天津博雅', '重德智能'];
+        
+        // 检查localStorage是否存在businessOpportunities
+        const localStorageCheck = document.getElementById('localStorageCheck');
+        const specificCompaniesCheck = document.getElementById('specificCompaniesCheck');
+        const allOpportunities = document.getElementById('allOpportunities');
+        
+        try {
+            const businessOpportunitiesStr = localStorage.getItem('businessOpportunities');
+            
+            if (businessOpportunitiesStr) {
+                const businessOpportunities = JSON.parse(businessOpportunitiesStr);
+                
+                localStorageCheck.innerHTML = `
+                    <div class="success">
+                        ✅ localStorage中存在businessOpportunities数据<br>
+                        数据类型: ${typeof businessOpportunities}<br>
+                        商机总数: ${businessOpportunities.length}条
+                    </div>
+                `;
+                
+                // 检查特定企业
+                let checkResults = '<h3>特定企业检查结果:</h3>';
+                
+                specificCompanies.forEach(company => {
+                    const found = businessOpportunities.find(opp => opp.companyName === company);
+                    if (found) {
+                        checkResults += `
+                            <div class="success">
+                                ✅ ${company} - 存在<br>
+                                关联赛道: ${found.relatedTracks || '无'}<br>
+                                状态: ${found.currentStatus || '无'}
+                            </div>
+                        `;
+                    } else {
+                        checkResults += `
+                            <div class="error">
+                                ❌ ${company} - 不存在
+                            </div>
+                        `;
+                    }
+                });
+                
+                specificCompaniesCheck.innerHTML = checkResults;
+                
+                // 显示所有商机
+                allOpportunities.innerHTML = `
+                    <h3>所有商机数据 (共${businessOpportunities.length}条):</h3>
+                    <div class="data-display">${JSON.stringify(businessOpportunities, null, 2)}</div>
+                `;
+                
+            } else {
+                localStorageCheck.innerHTML = `
+                    <div class="error">
+                        ❌ localStorage中不存在businessOpportunities数据
+                    </div>
+                `;
+                
+                specificCompaniesCheck.innerHTML = `
+                    <div class="error">
+                        ❌ 无法检查特定企业，因为没有商机数据
+                    </div>
+                `;
+                
+                allOpportunities.innerHTML = `
+                    <div class="error">
+                        ❌ 没有商机数据
+                    </div>
+                `;
+            }
+            
+        } catch (error) {
+            localStorageCheck.innerHTML = `
+                <div class="error">
+                    ❌ 读取localStorage时出错: ${error.message}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商机数据全面测试</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.0/dist/reset.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f0f2f5; }
+        .container { max-width: 1200px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { color: #1890ff; margin-bottom: 20px; }
+        h2 { color: #52c41a; margin-top: 30px; margin-bottom: 15px; border-bottom: 1px solid #e8e8e8; padding-bottom: 8px; }
+        .btn { padding: 8px 16px; background: #1890ff; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px; margin-bottom: 10px; }
+        .btn:hover { background: #40a9ff; }
+        .btn-danger { background: #f5222d; }
+        .btn-danger:hover { background: #ff4d4f; }
+        .btn-success { background: #52c41a; }
+        .btn-success:hover { background: #73d13d; }
+        .status { padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-right: 8px; }
+        .status-success { background-color: #f6ffed; border: 1px solid #b7eb8f; color: #52c41a; }
+        .status-error { background-color: #fff2f0; border: 1px solid #ffccc7; color: #f5222d; }
+        .status-info { background-color: #e6f7ff; border: 1px solid #91d5ff; color: #1890ff; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 4px; overflow-x: auto; max-height: 300px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { padding: 8px; border: 1px solid #e8e8e8; text-align: left; }
+        th { background-color: #fafafa; }
+        tr:nth-child(even) { background-color: #fafafa; }
+        .test-section { margin-bottom: 30px; padding: 15px; border: 1px solid #e8e8e8; border-radius: 8px; }
+        input[type="text"] { padding: 8px; border: 1px solid #d9d9d9; border-radius: 4px; width: 300px; margin-right: 10px; }
+        select { padding: 8px; border: 1px solid #d9d9d9; border-radius: 4px; margin-right: 10px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: inline-block; width: 100px; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>商机数据全面测试工具</h1>
+        <div class="test-section">
+            <h2>1. 数据管理</h2>
+            <button class="btn btn-success" onclick="addTestData()">添加测试数据</button>
+            <button class="btn btn-danger" onclick="clearAllData()">清空localStorage数据</button>
+            <button class="btn" onclick="checkLocalStorage()">检查localStorage数据</button>
+            <div id="localStorageResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. 数据格式验证</h2>
+            <button class="btn" onclick="validateDataFormat()">验证数据格式</button>
+            <div id="formatResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>3. 赛道路径匹配测试</h2>
+            <div class="form-group">
+                <label for="trackPath">赛道路径:</label>
+                <input type="text" id="trackPath" placeholder="上游：零件与元器件/精密夹具/柔性夹爪" value="上游：零件与元器件/精密夹具/柔性夹爪">
+                <button class="btn" onclick="testFilter()">测试筛选</button>
+            </div>
+            <div id="filterResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>4. 所有商机详细信息</h2>
+            <div id="allOpportunities"></div>
+        </div>
+    </div>
+
+    <script>
+        // 测试数据定义
+        const testData = [
+            {
+                "companyName": "软体机器人",
+                "companyPosition": "柔性夹爪头部企业",
+                "status": "均未交流,录入供学习或参考对标",
+                "relatedTracks": "上游：零件与元器件/精密夹具/柔性夹爪",
+                "registrationArea": "北京",
+                "establishmentDate": "2016-03-16",
+                "opportunitySource": "联信资本",
+                "companyNature": "未来可上一级市场"
+            },
+            {
+                "companyName": "傲意科技",
+                "companyPosition": "灵巧手",
+                "status": "均未交流,录入供学习或参考对标",
+                "relatedTracks": "上游：零件与元器件/精密夹具/柔性夹爪",
+                "registrationArea": "上海",
+                "establishmentDate": "2015-03-27",
+                "opportunitySource": "联信资本",
+                "companyNature": "未来可上一级市场"
+            },
+            {
+                "companyName": "天津博瑞德",
+                "companyPosition": "电机材料",
+                "status": "均未交流,录入供学习或参考对标",
+                "relatedTracks": "上游：零件与元器件/电机/电机材料",
+                "registrationArea": "北京",
+                "establishmentDate": "2013-03-05",
+                "opportunitySource": "联信资本",
+                "companyNature": "北交所874979/82/83"
+            },
+            {
+                "companyName": "重庆智能",
+                "companyPosition": "医疗服务机器人",
+                "status": "均未交流,录入供学习或参考对标",
+                "relatedTracks": "中游：整机/医疗服务机器人",
+                "registrationArea": "北京",
+                "establishmentDate": "2017-08-28",
+                "opportunitySource": "联信资本",
+                "companyNature": "未来可上一级市场"
+            }
+        ];
+
+        // 添加测试数据到localStorage
+        function addTestData() {
+            localStorage.setItem('businessOpportunities', JSON.stringify(testData));
+            checkLocalStorage();
+            alert('测试数据已成功添加到localStorage！');
+        }
+
+        // 清空localStorage数据
+        function clearAllData() {
+            if (confirm('确定要清空localStorage中的所有商机数据吗？')) {
+                localStorage.removeItem('businessOpportunities');
+                checkLocalStorage();
+                alert('localStorage数据已清空！');
+            }
+        }
+
+        // 检查localStorage数据
+        function checkLocalStorage() {
+            const data = localStorage.getItem('businessOpportunities');
+            const resultDiv = document.getElementById('localStorageResult');
+            
+            if (data) {
+                try {
+                    const parsedData = JSON.parse(data);
+                    resultDiv.innerHTML = `
+                        <div class="status status-success">✓ 找到商机数据</div>
+                        <p>数据条数: ${parsedData.length}</p>
+                        <pre>${JSON.stringify(parsedData, null, 2)}</pre>
+                    `;
+                    // 显示所有商机详细信息
+                    displayAllOpportunities(parsedData);
+                } catch (error) {
+                    resultDiv.innerHTML = `<div class="status status-error">✗ 解析数据失败: ${error.message}</div>`;
+                }
+            } else {
+                resultDiv.innerHTML = '<div class="status status-info">✗ localStorage中没有businessOpportunities数据</div>';
+            }
+        }
+
+        // 验证数据格式
+        function validateDataFormat() {
+            const data = localStorage.getItem('businessOpportunities');
+            const resultDiv = document.getElementById('formatResult');
+            
+            if (!data) {
+                resultDiv.innerHTML = '<div class="status status-info">✗ localStorage中没有businessOpportunities数据</div>';
+                return;
+            }
+            
+            try {
+                const parsedData = JSON.parse(data);
+                let allValid = true;
+                const errors = [];
+                
+                if (!Array.isArray(parsedData)) {
+                    allValid = false;
+                    errors.push('数据不是有效的数组');
+                } else {
+                    parsedData.forEach((item, index) => {
+                        // 检查关键字段
+                        const requiredFields = ['companyName', 'relatedTracks'];
+                        requiredFields.forEach(field => {
+                            if (!item.hasOwnProperty(field)) {
+                                allValid = false;
+                                errors.push(`第${index + 1}条记录缺少必要字段: ${field}`);
+                            }
+                        });
+                    });
+                }
+                
+                if (allValid) {
+                    resultDiv.innerHTML = `
+                        <div class="status status-success">✓ 所有数据格式正确</div>
+                        <p>共 ${parsedData.length} 条记录</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="status status-error">✗ 数据格式存在问题</div>
+                        <ul>
+                            ${errors.map(error => `<li>${error}</li>`).join('')}
+                        </ul>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status status-error">✗ 解析数据失败: ${error.message}</div>`;
+            }
+        }
+
+        // 测试筛选功能
+        function testFilter() {
+            const trackPath = document.getElementById('trackPath').value;
+            const data = localStorage.getItem('businessOpportunities');
+            const resultDiv = document.getElementById('filterResult');
+            
+            if (!data) {
+                resultDiv.innerHTML = '<div class="status status-info">✗ localStorage中没有businessOpportunities数据</div>';
+                return;
+            }
+            
+            try {
+                const parsedData = JSON.parse(data);
+                console.log('=== 测试筛选开始 ===');
+                console.log('当前赛道路径:', trackPath);
+                console.log('当前商机数量:', parsedData.length);
+                console.log('所有商机:', parsedData);
+                
+                // 模拟TrackGraphPage.tsx中的筛选逻辑
+                const filtered = parsedData.filter(opp => {
+                    const match = opp.relatedTracks === trackPath;
+                    console.log(`商机 ${opp.companyName} 匹配结果: ${match}, relatedTracks: ${opp.relatedTracks}`);
+                    return match;
+                });
+                
+                console.log('筛选后的商机:', filtered);
+                console.log('=== 测试筛选结束 ===');
+                
+                if (filtered.length > 0) {
+                    resultDiv.innerHTML = `
+                        <div class="status status-success">✓ 筛选成功，找到 ${filtered.length} 条匹配记录</div>
+                        <table>
+                            <tr>
+                                <th>企业名称</th>
+                                <th>企业定位</th>
+                                <th>当前状态</th>
+                                <th>关联赛道路径</th>
+                            </tr>
+                            ${filtered.map(opp => `
+                                <tr>
+                                    <td>${opp.companyName}</td>
+                                    <td>${opp.companyPosition}</td>
+                                    <td>${opp.status}</td>
+                                    <td>${opp.relatedTracks}</td>
+                                </tr>
+                            `).join('')}
+                        </table>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="status status-info">✗ 没有找到匹配的商机</div>
+                        <p>当前赛道路径: ${trackPath}</p>
+                        <p>可用的商机路径:</p>
+                        <ul>
+                            ${parsedData.map(opp => `<li>${opp.companyName}: ${opp.relatedTracks}</li>`).join('')}
+                        </ul>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status status-error">✗ 筛选失败: ${error.message}</div>`;
+            }
+        }
+
+        // 显示所有商机详细信息
+        function displayAllOpportunities(data) {
+            const resultDiv = document.getElementById('allOpportunities');
+            
+            if (!data || data.length === 0) {
+                resultDiv.innerHTML = '<div class="status status-info">✗ 没有商机数据</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = `
+                <table>
+                    <tr>
+                        <th>企业名称</th>
+                        <th>企业定位</th>
+                        <th>当前状态</th>
+                        <th>关联赛道路径</th>
+                        <th>注册地区</th>
+                        <th>成立日期</th>
+                        <th>商机来源</th>
+                        <th>公司性质</th>
+                    </tr>
+                    ${data.map(opp => `
+                        <tr>
+                            <td>${opp.companyName || '-'}</td>
+                            <td>${opp.companyPosition || '-'}</td>
+                            <td>${opp.status || '-'}</td>
+                            <td>${opp.relatedTracks || '-'}</td>
+                            <td>${opp.registrationArea || '-'}</td>
+                            <td>${opp.establishmentDate || '-'}</td>
+                            <td>${opp.opportunitySource || '-'}</td>
+                            <td>${opp.companyNature || '-'}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+        }
+
+        // 页面加载时自动检查数据
+        window.onload = function() {
+            checkLocalStorage();
+        };
+    </script>
+</body>
+</html>

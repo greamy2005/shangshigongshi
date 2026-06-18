@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拼音转换测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        input, button { padding: 8px; margin: 5px; }
+        .result { margin: 10px 0; padding: 10px; background: #f5f5f5; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        .match { background: #d4edda; color: #155724; }
+        .no-match { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>拼音转换测试</h1>
+        <p>用于测试赛道路径的拼音转换和商机匹配功能</p>
+
+        <div class="test-section">
+            <h2>1. 拼音转换测试</h2>
+            <input type="text" id="trackPathInput" placeholder="输入赛道路径（如：上游：零件与元器件/精密夹具/柔性夹爪）" value="上游：零件与元器件/精密夹具/柔性夹爪">
+            <button onclick="testPinyinConversion()">转换为拼音格式</button>
+            <div class="result" id="pinyinResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. 商机匹配测试</h2>
+            <div>
+                <strong>测试商机数据：</strong><br>
+                <textarea id="opportunitiesInput" rows="5" style="width: 100%;">[
+  {
+    "key": "1",
+    "companyName": "软体机器人",
+    "relatedTracks": "shangyou-lingjianyuyuanqijian:jingmijiaju:rouxingjiazhua",
+    "currentStatus": "已立项",
+    "opportunitySource": "自主挖掘",
+    "companyNature": "民营企业"
+  },
+  {
+    "key": "2",
+    "companyName": "傲意科技",
+    "relatedTracks": "shangyou-lingjianyuyuanqijian:jingmijiaju:rouxingjiazhua",
+    "currentStatus": "跟进中",
+    "opportunitySource": "合作推荐",
+    "companyNature": "民营企业"
+  },
+  {
+    "key": "3",
+    "companyName": "其他公司",
+    "relatedTracks": "zhongyou-zhinengzhuangbeizhizao",
+    "currentStatus": "已立项",
+    "opportunitySource": "自主挖掘",
+    "companyNature": "外资企业"
+  }
+]</textarea>
+            </div>
+            <button onclick="testOpportunityMatching()">测试匹配</button>
+            <div class="result" id="matchingResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>3. LocalStorage测试</h2>
+            <button onclick="testLocalStorage()">读取localStorage中的商机数据</button>
+            <div class="result" id="localStorageResult"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // 导入pinyin库
+        import pinyin from 'https://cdn.jsdelivr.net/npm/pinyin@4.0.0/lib/index.mjs';
+
+        window.testPinyinConversion = function() {
+            const input = document.getElementById('trackPathInput').value;
+            const pinyinPath = pinyin(input, {
+                style: 'normal',
+                heteronym: false
+            }).map(segments => segments[0]).join('');
+            const value = pinyinPath.toLowerCase().replace(/[\s:：]/g, '-').replace(/\//g, ':');
+            
+            document.getElementById('pinyinResult').innerHTML = `
+                <div>原路径：<strong>${input}</strong></div>
+                <div>拼音转换：<strong>${pinyinPath}</strong></div>
+                <div>最终value格式：<strong>${value}</strong></div>
+            `;
+        };
+
+        window.testOpportunityMatching = function() {
+            const trackPath = document.getElementById('trackPathInput').value;
+            const opportunitiesJson = document.getElementById('opportunitiesInput').value;
+            
+            try {
+                const opportunities = JSON.parse(opportunitiesJson);
+                
+                // 转换赛道路径为value格式
+                const pinyinPath = pinyin(trackPath, {
+                    style: 'normal',
+                    heteronym: false
+                }).map(segments => segments[0]).join('');
+                const trackPathValue = pinyinPath.toLowerCase().replace(/[\s:：]/g, '-').replace(/\//g, ':');
+                
+                // 筛选匹配的商机
+                const matchedOpportunities = opportunities.filter(opp => opp.relatedTracks === trackPathValue);
+                
+                let resultHTML = `
+                    <div>赛道路径：<strong>${trackPath}</strong></div>
+                    <div>转换后value格式：<strong>${trackPathValue}</strong></div>
+                    <div>总商机数量：${opportunities.length}</div>
+                    <div>匹配商机数量：${matchedOpportunities.length}</div>
+                    <hr>
+                    <div><strong>匹配详情：</strong></div>
+                `;
+                
+                opportunities.forEach(opp => {
+                    const match = opp.relatedTracks === trackPathValue;
+                    const statusClass = match ? 'success' : 'error';
+                    const matchClass = match ? 'match' : 'no-match';
+                    
+                    resultHTML += `
+                        <div class="${matchClass}">
+                            <span class="${statusClass}">${match ? '✅' : '❌'}</span>
+                            商机：${opp.companyName}
+                            - 关联赛道：${opp.relatedTracks}
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('matchingResult').innerHTML = resultHTML;
+                
+            } catch (error) {
+                document.getElementById('matchingResult').innerHTML = `
+                    <div class="error">JSON解析错误：${error.message}</div>
+                `;
+            }
+        };
+
+        window.testLocalStorage = function() {
+            const businessOpportunities = localStorage.getItem('businessOpportunities');
+            
+            if (businessOpportunities) {
+                const opportunities = JSON.parse(businessOpportunities);
+                let resultHTML = `
+                    <div>LocalStorage中商机数量：${opportunities.length}</div>
+                    <hr>
+                `;
+                
+                opportunities.forEach((opp, index) => {
+                    resultHTML += `
+                        <div>
+                            <strong>商机 ${index + 1}：${opp.companyName}</strong><br>
+                            关联赛道：${opp.relatedTracks || '无'}<br>
+                            当前状态：${opp.currentStatus || '无'}<br>
+                            机会来源：${opp.opportunitySource || '无'}<br>
+                            企业性质：${opp.companyNature || '无'}<br>
+                        </div>
+                        <hr>
+                    `;
+                });
+                
+                document.getElementById('localStorageResult').innerHTML = resultHTML;
+            } else {
+                document.getElementById('localStorageResult').innerHTML = `
+                    <div class="error">LocalStorage中没有businessOpportunities数据</div>
+                `;
+            }
+        };
+
+        // 初始化测试
+        testPinyinConversion();
+    </script>
+</body>
+</html>

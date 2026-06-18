@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛道显示测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        input, button { padding: 8px; margin: 5px; }
+        .result { margin: 10px 0; padding: 10px; background: #f5f5f5; border-radius: 5px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>赛道显示测试</h1>
+        <p>用于测试关联赛道从拼音到中文的转换</p>
+
+        <div class="test-section">
+            <h2>1. 测试赛道显示</h2>
+            <div>
+                <strong>测试赛道值：</strong>
+                <input type="text" id="trackValueInput" placeholder="输入赛道值（如：shangyou-lingjianyuyuanqijian:jingmijiaju:rouxingjiazhua）" value="shangyou-lingjianyuyuanqijian:jingmijiaju:rouxingjiazhua">
+                <button onclick="testTrackDisplay()">测试显示</button>
+            </div>
+            <div class="result" id="trackDisplayResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. 测试所有赛道选项</h2>
+            <button onclick="showAllTrackOptions()">显示所有赛道选项</button>
+            <div class="result" id="allTracksResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>3. localStorage商机数据测试</h2>
+            <button onclick="testOpportunityData()">读取localStorage中的商机数据</button>
+            <div class="result" id="opportunityDataResult"></div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟赛道选项数据
+        const mockTrackOptions = [
+            { value: 'shangyou-lingjianyuyuanqijian:jingmijiaju:rouxingjiazhua', label: '上游：零件与元器件/精密夹具/柔性夹爪' },
+            { value: 'shangyou-lingjianyuyuanqijian:jingmijiaju:yeyajiaju', label: '上游：零件与元器件/精密夹具/液压夹具' },
+            { value: 'shangyou-lingjianyuyuanqijian:dianji:sifudianji', label: '上游：零件与元器件/电机/伺服电机' },
+            { value: 'zhongyou-zhinengzhuangbeizhizao:gongyejiren', label: '中游：智能装备制造/工业机器人' },
+            { value: 'zhongyou-zhinengzhuangbeizhizao:zhinengjiqiren', label: '中游：智能装备制造/智能机器人' },
+            { value: 'zhoubian-fuwu:yunjiananquan', label: '周边：服务/云安全' },
+            { value: 'zhoubian-fuwu:yunjisuan', label: '周边：服务/云计算' },
+            { value: 'zhoubian-fuwu:shujufenxi', label: '周边：服务/数据分析' },
+            { value: 'zhoubian-fuwu:ruanjiankaifa', label: '周边：服务/软件开发' },
+            { value: 'zhoubian-fuwu:shujuku', label: '周边：服务/数据库' },
+            { value: 'zhoubian-fuwu:yunfuwu', label: '周边：服务/云服务' },
+            { value: 'zhoubian-fuwu:wangluojishu', label: '周边：服务/网络技术' },
+            { value: 'zhoubian-fuwu:anquanjianshe', label: '周边：服务/安全建设' },
+            { value: 'zhoubian-fuwu:yingjiananzhuang', label: '周边：服务/硬件安装' },
+            { value: 'zhoubian-fuwu:weihu', label: '周边：服务/维护' },
+            { value: 'zhoubian-fuwu:peixun', label: '周边：服务/培训' },
+            { value: 'zhoubian-fuwu:yewutuidong', label: '周边：服务/业务推动' },
+            { value: 'zhoubian-fuwu:yewujieyi', label: '周边：服务/业务建议' },
+            { value: 'zhoubian-fuwu:yewuzhuanhua', label: '周边：服务/业务转化' },
+            { value: 'zhoubian-fuwu:yewufenxi', label: '周边：服务/业务分析' },
+            { value: 'zhoubian-fuwu:yewushuju', label: '周边：服务/业务数据' },
+            { value: 'zhoubian-fuwu:yewuxinxi', label: '周边：服务/业务信息' },
+            { value: 'zhoubian-fuwu:yewuziliao', label: '周边：服务/业务资料' },
+            { value: 'zhoubian-fuwu:yewuwenjian', label: '周边：服务/业务文件' },
+            { value: 'zhoubian-fuwu:yewujilu', label: '周边：服务/业务记录' },
+            { value: 'zhoubian-fuwu:yewutingzhen', label: '周边：服务/业务听证' },
+            { value: 'zhoubian-fuwu:yewutingzheng', label: '周边：服务/业务凭证' },
+            { value: 'zhoubian-fuwu:yewuzhengming', label: '周边：服务/业务证明' },
+            { value: 'zhoubian-fuwu:yewuzhengshu', label: '周边：服务/业务证书' },
+            { value: 'zhoubian-fuwu:yewuzhengjian', label: '周边：服务/业务证件' },
+            { value: 'zhoubian-fuwu:yewuzhengqu', label: '周边：服务/业务争取' },
+            { value: 'zhoubian-fuwu:yewuzhengce', label: '周边：服务/业务政策' },
+            { value: 'zhoubian-fuwu:yewuzhengcefenxi', label: '周边：服务/业务政策分析' },
+            { value: 'zhoubian-fuwu:yewuzhengcejianyi', label: '周边：服务/业务政策建议' },
+            { value: 'zhoubian-fuwu:yewuzhengcezhuanhuan', label: '周边：服务/业务政策转化' },
+            { value: 'zhoubian-fuwu:yewuzhengcewenhua', label: '周边：服务/业务政策文化' },
+            { value: 'zhoubian-fuwu:yewuzhengceguanli', label: '周边：服务/业务政策管理' },
+            { value: 'zhoubian-fuwu:yewuzhengcekaifa', label: '周边：服务/业务政策开发' },
+            { value: 'zhoubian-fuwu:yewuzhengcepeixun', label: '周边：服务/业务政策培训' },
+            { value: 'zhoubian-fuwu:yewuzhengcehuodong', label: '周边：服务/业务政策活动' },
+            { value: 'zhoubian-fuwu:yewuzhengcefuwu', label: '周边：服务/业务政策服务' },
+            { value: 'zhoubian-fuwu:yewuzhengceshichang', label: '周边：服务/业务政策市场' },
+            { value: 'zhoubian-fuwu:yewuzhengceyingxiao', label: '周边：服务/业务政策营销' },
+            { value: 'zhoubian-fuwu:yewuzhengcechanpin', label: '周边：服务/业务政策产品' },
+            { value: 'zhoubian-fuwu:yewuzhengcegongsi', label: '周边：服务/业务政策公司' },
+            { value: 'zhoubian-fuwu:yewuzhengcejigou', label: '周边：服务/业务政策机构' },
+            { value: 'zhoubian-fuwu:yewuzhengceguanjia', label: '周边：服务/业务政策管家' },
+            { value: 'zhoubian-fuwu:yewuzhengcezhidao', label: '周边：服务/业务政策指导' },
+            { value: 'zhoubian-fuwu:yewuzhengcezhichi', label: '周边：服务/业务政策支持' },
+            { value: 'zhoubian-fuwu:yewuzhengcefuwu', label: '周边：服务/业务政策服务' },
+            { value: 'zhoubian-fuwu:yewuzhengcexiangmu', label: '周边：服务/业务政策项目' },
+            { value: 'zhoubian-fuwu:yewuzhengcehuoban', label: '周边：服务/业务政策伙伴' },
+            { value: 'zhoubian-fuwu:yewuzhengcehezuo', label: '周边：服务/业务政策合作' },
+            { value: 'zhoubian-fuwu:yewuzhengceyinhang', label: '周边：服务/业务政策银行' },
+            { value: 'zhoubian-fuwu:yewuzhengcejinrong', label: '周边：服务/业务政策金融' },
+            { value: 'zhoubian-fuwu:yewuzhengceshangye', label: '周边：服务/业务政策商业' },
+            { value: 'zhoubian-fuwu:yewuzhengcekeji', label: '周边：服务/业务政策科技' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoyu', label: '周边：服务/业务政策教育' },
+            { value: 'zhoubian-fuwu:yewuzhengceyiliao', label: '周边：服务/业务政策医疗' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaotong', label: '周边：服务/业务政策交通' },
+            { value: 'zhoubian-fuwu:yewuzhengcegongyu', label: '周边：服务/业务政策公寓' },
+            { value: 'zhoubian-fuwu:yewuzhengcefangchan', label: '周边：服务/业务政策房产' },
+            { value: 'zhoubian-fuwu:yewuzhengcecheliang', label: '周边：服务/业务政策车辆' },
+            { value: 'zhoubian-fuwu:yewuzhengceshenghuo', label: '周边：服务/业务政策生活' },
+            { value: 'zhoubian-fuwu:yewuzhengceyouxi', label: '周边：服务/业务政策游戏' },
+            { value: 'zhoubian-fuwu:yewuzhengceyule', label: '周边：服务/业务政策娱乐' },
+            { value: 'zhoubian-fuwu:yewuzhengcewenhua', label: '周边：服务/业务政策文化' },
+            { value: 'zhoubian-fuwu:yewuzhengceyundong', label: '周边：服务/业务政策运动' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiankang', label: '周边：服务/业务政策健康' },
+            { value: 'zhoubian-fuwu:yewuzhengcemeirong', label: '周边：服务/业务政策美容' },
+            { value: 'zhoubian-fuwu:yewuzhengcemeishi', label: '周边：服务/业务政策美食' },
+            { value: 'zhoubian-fuwu:yewuzhengcelvyou', label: '周边：服务/业务政策旅游' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaju', label: '周边：服务/业务政策家居' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiafang', label: '周边：服务/业务政策家访' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiazu', label: '周边：服务/业务政策家族' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiating', label: '周边：服务/业务政策家庭' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxue', label: '周边：服务/业务政策教学' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoshi', label: '周边：服务/业务政策教师' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoyu', label: '周边：服务/业务政策教育' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuefangfa', label: '周边：服务/业务政策教学方法' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueziyuan', label: '周边：服务/业务政策教学资源' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuehuanjing', label: '周边：服务/业务政策教学环境' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuexiangmu', label: '周边：服务/业务政策教学项目' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuelianmeng', label: '周边：服务/业务政策教学联盟' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuezhidao', label: '周边：服务/业务政策教学指导' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuezhichi', label: '周边：服务/业务政策教学支持' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueguanli', label: '周边：服务/业务政策教学管理' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuekaifa', label: '周边：服务/业务政策教学开发' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuepeixun', label: '周边：服务/业务政策教学培训' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuehuodong', label: '周边：服务/业务政策教学活动' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuefuwu', label: '周边：服务/业务政策教学服务' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueshichang', label: '周边：服务/业务政策教学市场' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueyingxiao', label: '周边：服务/业务政策教学营销' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuechanpin', label: '周边：服务/业务政策教学产品' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuegongsi', label: '周边：服务/业务政策教学公司' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuejigou', label: '周边：服务/业务政策教学机构' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueguanjia', label: '周边：服务/业务政策教学管家' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuezhidao', label: '周边：服务/业务政策教学指导' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuezhichi', label: '周边：服务/业务政策教学支持' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuefuwu', label: '周边：服务/业务政策教学服务' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuexiangmu', label: '周边：服务/业务政策教学项目' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuehuoban', label: '周边：服务/业务政策教学伙伴' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuehezuo', label: '周边：服务/业务政策教学合作' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueyinhang', label: '周边：服务/业务政策教学银行' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuejinrong', label: '周边：服务/业务政策教学金融' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueshangye', label: '周边：服务/业务政策教学商业' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuekeji', label: '周边：服务/业务政策教学科技' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueyiliao', label: '周边：服务/业务政策教学医疗' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuejiaotong', label: '周边：服务/业务政策教学交通' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuegongyu', label: '周边：服务/业务政策教学公寓' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuefangchan', label: '周边：服务/业务政策教学房产' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuecheliang', label: '周边：服务/业务政策教学车辆' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueshenghuo', label: '周边：服务/业务政策教学生活' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueyouxi', label: '周边：服务/业务政策教学游戏' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueyule', label: '周边：服务/业务政策教学娱乐' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuewenhua', label: '周边：服务/业务政策教学文化' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxueyundong', label: '周边：服务/业务政策教学运动' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuejiankang', label: '周边：服务/业务政策教学健康' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuemeirong', label: '周边：服务/业务政策教学美容' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuemeishi', label: '周边：服务/业务政策教学美食' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuelvyou', label: '周边：服务/业务政策教学旅游' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuejiaju', label: '周边：服务/业务政策教学家居' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuejiafang', label: '周边：服务/业务政策教学家访' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuejiazu', label: '周边：服务/业务政策教学家族' },
+            { value: 'zhoubian-fuwu:yewuzhengcejiaoxuejiating', label: '周边：服务/业务政策教学家庭' }
+        ];
+
+        window.testTrackDisplay = function() {
+            const trackValue = document.getElementById('trackValueInput').value;
+            const matchedTrack = mockTrackOptions.find(option => option.value === trackValue);
+            
+            const resultDiv = document.getElementById('trackDisplayResult');
+            if (matchedTrack) {
+                resultDiv.innerHTML = `
+                    <div>赛道值：<strong>${trackValue}</strong></div>
+                    <div>显示结果：<strong>${matchedTrack.label}</strong></div>
+                    <div style="color: green;">✅ 显示正常</div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div>赛道值：<strong>${trackValue}</strong></div>
+                    <div>显示结果：<strong>${trackValue}</strong></div>
+                    <div style="color: red;">❌ 未找到匹配的赛道</div>
+                `;
+            }
+        };
+
+        window.showAllTrackOptions = function() {
+            const resultDiv = document.getElementById('allTracksResult');
+            let html = '<table><thead><tr><th>Value</th><th>Label</th></tr></thead><tbody>';
+            
+            mockTrackOptions.forEach(option => {
+                html += `<tr><td>${option.value}</td><td>${option.label}</td></tr>`;
+            });
+            
+            html += '</tbody></table>';
+            resultDiv.innerHTML = html;
+        };
+
+        window.testOpportunityData = function() {
+            const businessOpportunities = localStorage.getItem('businessOpportunities');
+            const resultDiv = document.getElementById('opportunityDataResult');
+            
+            if (businessOpportunities) {
+                const opportunities = JSON.parse(businessOpportunities);
+                let html = `<div>LocalStorage中商机数量：${opportunities.length}</div><table><thead><tr><th>公司名称</th><th>关联赛道(value)</th><th>关联赛道(中文)</th></tr></thead><tbody>`;
+                
+                opportunities.forEach(opp => {
+                    const matchedTrack = mockTrackOptions.find(option => option.value === opp.relatedTracks);
+                    html += `<tr><td>${opp.companyName}</td><td>${opp.relatedTracks}</td><td>${matchedTrack ? matchedTrack.label : '未找到'}</td></tr>`;
+                });
+                
+                html += '</tbody></table>';
+                resultDiv.innerHTML = html;
+            } else {
+                resultDiv.innerHTML = `<div style="color: red;">❌ localStorage中没有businessOpportunities数据</div>`;
+            }
+        };
+
+        // 初始化测试
+        testTrackDisplay();
+    </script>
+</body>
+</html>
